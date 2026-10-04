@@ -1,5 +1,11 @@
 bin/
 obj/
+.idea/
+.vs/
+*.user
+.DS_Store
+*.vrs*
+TestResults/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
