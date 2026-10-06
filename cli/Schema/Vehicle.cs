@@ -100,7 +100,7 @@ public class Motorbike(
 }
 
 /// <summary>
-/// A van. Needs a category B or C1 licence depending on size.
+/// A van. Needs a category B licence, plus C1 for large vans.
 /// </summary>
 public class Van(
     string registration,
