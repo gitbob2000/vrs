@@ -1,7 +1,7 @@
 namespace vrs.Schema;
 
 /// <summary>
-/// Class of fuel a vehicle takes
+/// The fuel a vehicle takes.
 /// </summary>
 public enum FuelType { Petrol, Diesel, Hybrid, Electric }
 
@@ -11,13 +11,13 @@ public enum FuelType { Petrol, Diesel, Hybrid, Electric }
 public enum VehicleState { InService, InMaintainance, Retired }
 
 /// <summary>
-/// The current state flow of a booking.
+/// The stage a booking is at.
 /// Booked -> Active -> Completed or Booked -> Cancelled
 /// </summary>
 public enum RentalState { Booked, Active, Completed, Cancelled }
 
 /// <summary>
-/// Tier of loyalty for existing customers, may bring benefits.
+/// Loyalty tier for existing customers. Higher tiers get a discount.
 /// </summary>
 public enum LoyaltyTier { Standard, Silver, Gold }
 

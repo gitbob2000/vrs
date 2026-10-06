@@ -1,0 +1,112 @@
+using vrs.Schema;
+
+namespace vrs.Logic;
+
+/// <summary>
+/// Every money rule in one place; the tariff numbers, and the method that turns them into quotes.
+/// </summary>
+public class Pricing
+{
+    /// <summary>Tax added on top of the subtotal.</summary>
+    public const decimal TaxRate = 0.20m;
+    /// <summary>Extra charge for drivers under Rules.YoungDriverAge.</summary>
+    public const decimal YoungDriverSurcharge = 0.15m;
+    /// <summary>Discount for rentals of 7 days or more.</summary>
+    public const decimal WeeklyDiscount = 0.10m;
+    /// <summary>Discount for rentals of 28 days or more (replaces the weekly discount).</summary>
+    public const decimal MonthlyDiscount = 0.25m;
+    /// <summary>Discount for electric vehicles.</summary>
+    public const decimal EcoDiscount = 0.05m;
+    /// <summary>Discount for Silver loyalty members.</summary>
+    public const decimal SilverDiscount = 0.05m;
+    /// <summary>Discount for Gold loyalty members.</summary>
+    public const decimal GoldDiscount = 0.10m;
+
+    /// <summary>Daily price of the GPS extra.</summary>
+    public const decimal GpsPerDay = 5m;
+    /// <summary>Daily price of the child seat extra.</summary>
+    public const decimal ChildSeatPerDay = 4m;
+    /// <summary>Daily price of the additional driver extra.</summary>
+    public const decimal AdditionalDriverPerDay = 9m;
+    /// <summary>Daily price of the full insurance extra.</summary>
+    public const decimal FullInsurancePerDay = 15m;
+
+    /// <summary>
+    /// Builds an itemised quote: rental, insurance and extras, then surcharges and discounts, then tax.
+    /// </summary>
+    public PriceQuote Quote(Vehicle vehicle, Customer customer, DateRange period, RentalExtras extras)
+    {
+        int days = period.Days;
+        var lines = new List<PriceLine>();
+
+        decimal dailyPrice = Rules.DailyPrice(vehicle);
+        decimal rental = Money(dailyPrice * days);
+        decimal insurance = Rules.InsurancePerDay(vehicle);
+        lines.Add(new PriceLine($"Rental {days} day(s) * {dailyPrice:N2}", rental));
+        lines.Add(new PriceLine($"Basic insurance {days} day(s) * {insurance:N2}", Money(insurance * days)));
+
+        foreach (RentalExtras extra in new[] { RentalExtras.Gps, RentalExtras.ChildSeat, RentalExtras.AdditionalDriver, RentalExtras.FullInsurance })
+        {
+            if ((extras & extra) != 0)
+                lines.Add(new PriceLine($"{Describe(extra)} {days} day(s) * {ExtraPerDay(extra):N2}", Money(ExtraPerDay(extra) * days)));
+        }
+
+        // Surcharges and discounts apply to the rental charge only, not to insurance or extras.
+        if (Rules.Age(customer, period.Start) < Rules.YoungDriverAge)
+            lines.Add(new PriceLine($"Young driver surcharge ({Percent(YoungDriverSurcharge)})", Money(rental * YoungDriverSurcharge)));
+
+        decimal durationDiscount = days >= 28 ? MonthlyDiscount : days >= 7 ? WeeklyDiscount : 0m;
+        if (durationDiscount > 0)
+            lines.Add(new PriceLine($"Long rental discount ({Percent(durationDiscount)})", -Money(rental * durationDiscount)));
+
+        if (vehicle.Fuel == FuelType.Electric)
+            lines.Add(new PriceLine($"Eco discount ({Percent(EcoDiscount)})", -Money(rental * EcoDiscount)));
+
+        LoyaltyTier tier = Rules.Tier(customer);
+        decimal loyalty = tier switch
+        {
+            LoyaltyTier.Gold => GoldDiscount,
+            LoyaltyTier.Silver => SilverDiscount,
+            _ => 0m
+        };
+        if (loyalty > 0)
+            lines.Add(new PriceLine($"{tier} member discount ({Percent(loyalty)})", -Money(rental * loyalty)));
+
+        decimal subtotal = 0;
+        foreach (PriceLine line in lines) subtotal += line.Amount;
+        decimal tax = Money(subtotal * TaxRate);
+        return new PriceQuote(days, lines, subtotal, tax, subtotal + tax);
+    }
+
+    /// <summary>Daily price of one extra, or 0 if unknown.</summary>
+    public decimal ExtraPerDay(RentalExtras extra)
+    {
+        return extra switch
+        {
+            RentalExtras.Gps => GpsPerDay,
+            RentalExtras.ChildSeat => ChildSeatPerDay,
+            RentalExtras.AdditionalDriver => AdditionalDriverPerDay,
+            RentalExtras.FullInsurance => FullInsurancePerDay,
+            _ => 0m
+        };
+    }
+
+    /// <summary>Readable name of one extra, e.g. "Child seat".</summary>
+    public static string Describe(RentalExtras extra)
+    {
+        return extra switch
+        {
+            RentalExtras.Gps => "GPS navigation",
+            RentalExtras.ChildSeat => "Child seat",
+            RentalExtras.AdditionalDriver => "Additional driver",
+            RentalExtras.FullInsurance => "Full insurance (zero excess)",
+            _ => extra.ToString()
+        };
+    }
+
+    /// <summary>0.15 -> "15%".</summary>
+    private static string Percent(decimal fraction) => $"{fraction * 100:0.#}%";
+
+    /// <summary>Rounds to pennies, halves away from zero.</summary>
+    private static decimal Money(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
+}
