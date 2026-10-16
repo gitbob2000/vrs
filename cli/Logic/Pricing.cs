@@ -8,7 +8,7 @@ namespace vrs.Logic;
 public class Pricing
 {
     /// <summary>Tax added on top of the subtotal.</summary>
-    public const decimal TaxRate = 0.20m;
+    public decimal TaxRate = 0.20m;
     /// <summary>Extra charge for drivers under Rules.YoungDriverAge.</summary>
     public const decimal YoungDriverSurcharge = 0.15m;
     /// <summary>Discount for rentals of 7 days or more.</summary>
