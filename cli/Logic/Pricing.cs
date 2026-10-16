@@ -31,6 +31,15 @@ public class Pricing
     /// <summary>Daily price of the full insurance extra.</summary>
     public const decimal FullInsurancePerDay = 15m;
 
+    /// <summary>Each late day costs this times the daily price (1.5 = 150%).</summary>
+    public const decimal LateFeeMultiplier = 1.5m;
+    /// <summary>Kilometres included free for each rental day.</summary>
+    public const int FreeKmPerDay = 250;
+    /// <summary>Charge for each kilometre over the free allowance.</summary>
+    public const decimal ExcessPerKm = 0.25m;
+    /// <summary>Cancelling at least this many days before the start is free.</summary>
+    public const int FreeCancellationDays = 2;
+
     /// <summary>
     /// Builds an itemised quote: rental, insurance and extras, then surcharges and discounts, then tax.
     /// </summary>
@@ -76,6 +85,28 @@ public class Pricing
         foreach (PriceLine line in lines) subtotal += line.Amount;
         decimal tax = Money(subtotal * TaxRate);
         return new PriceQuote(days, lines, subtotal, tax, subtotal + tax);
+    }
+
+    /// <summary>Fee for returning late; LateFeeMultiplier times the daily price per late day, plus tax.</summary>
+    public decimal LateFee(Vehicle vehicle, int lateDays)
+    {
+        if (lateDays <= 0) return 0m;
+        return Money(Rules.DailyPrice(vehicle) * LateFeeMultiplier * lateDays * (1 + TaxRate));
+    }
+
+    /// <summary>Kilometres over the free allowance (FreeKmPerDay per day), and what they cost with tax.</summary>
+    public (int ExcessKm, decimal Fee) MileageFee(int days, int distanceKm)
+    {
+        int excess = Math.Max(0, distanceKm - FreeKmPerDay * Math.Max(1, days));
+        return (excess, Money(excess * ExcessPerKm * (1 + TaxRate)));
+    }
+
+    /// <summary>Free if cancelled FreeCancellationDays or more before the start; otherwise one day's share of the total.</summary>
+    public decimal CancellationFee(Rental rental, DateOnly today)
+    {
+        int daysUntilStart = rental.Period.Start.DayNumber - today.DayNumber;
+        if (daysUntilStart >= FreeCancellationDays) return 0m;
+        return Money(rental.Quote.Total / Math.Max(1, rental.Quote.Days));
     }
 
     /// <summary>Daily price of one extra, or 0 if unknown.</summary>
