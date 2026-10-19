@@ -24,14 +24,12 @@ public class Clock
         : DateOnly.FromDateTime(DateTime.Now);
 
     /// <summary>Pins the clock to 09:00 UTC on the given day.</summary>
-    /// <param name="day">The day to pin the clock to.</param>
     public void SetToday(DateOnly day) =>
         _fixedNow = new DateTimeOffset(day.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero);
 
     /// <summary>
     /// Moves the clock forward (or back, if negative) by the given number of days.
-    /// On a real clock this pins it at the current time plus <paramref name="days"/>, so it stops following system time.
+    /// On a real clock this pins it at the current time plus days, so it stops following system time.
     /// </summary>
-    /// <param name="days">Number of days to move; may be negative.</param>
     public void AdvanceDays(int days) => _fixedNow = Now.AddDays(days);
 }
