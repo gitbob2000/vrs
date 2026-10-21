@@ -36,7 +36,7 @@ public abstract class Vehicle(
     /// <summary>Current mileage reading.</summary>
     public int Odometer { get; set; } = Check.Range(odometer, 0, 5_000_000, "Odometer");
     /// <summary>Whether the vehicle is in service, in maintenance or retired.</summary>
-    public VehicleState Status { get; set; } = VehicleState.InService;
+    public VehicleState State { get; set; } = VehicleState.InService;
 
     /// <summary>
     /// Short one-line description.
