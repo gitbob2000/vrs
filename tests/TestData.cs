@@ -15,4 +15,24 @@ internal static class TestData
 
     public static Customer Customer(int age = 40, LicenceClass licences = LicenceClass.B, int points = 0) =>
         new Customer(1, "Test Person", "test@example.com", Today.AddYears(-age).AddDays(-10), licences, points);
+    
+    // <summary>A service over an empty database, with a clock the test controls.</summary>
+    public class World
+    {
+        public Database Db { get; } = new();
+        public Clock Clock { get; } = new(Today);
+        public RentalService Service { get; }
+
+        public World(Pricing? pricing = null)
+        {
+            Service = new RentalService(Db, pricing ?? new Pricing(), Clock);
+        }
+
+        public Customer AddCustomer(string name = "Joe Doe", int age = 40, LicenceClass licences = LicenceClass.A | LicenceClass.B | LicenceClass.C1) =>
+            Service.RegisterCustomer(name, $"{name.Replace(' ', '.').ToLowerInvariant()}@example.com", Today.AddYears(-age).AddDays(-10), licences);
+
+        public Vehicle AddCar(string reg = "TEST 001", decimal rate = 40m) => Service.AddVehicle(Car(reg, rate));
+
+        public static DateRange Days(int startOffset, int days) => DateRange.FromDays(Today.AddDays(startOffset), days);
+    }
 }
