@@ -22,10 +22,12 @@ internal static class TestData
         public Database Db { get; } = new();
         public Clock Clock { get; } = new(Today);
         public RentalService Service { get; }
+        public Reports Reports { get; }
 
         public World(Pricing? pricing = null)
         {
             Service = new RentalService(Db, pricing ?? new Pricing(), Clock);
+            Reports = new Reports(Db, Clock);
         }
 
         public Customer AddCustomer(string name = "Joe Doe", int age = 40, LicenceClass licences = LicenceClass.A | LicenceClass.B | LicenceClass.C1) =>
