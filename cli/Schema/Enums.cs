@@ -8,7 +8,7 @@ public enum FuelType { Petrol, Diesel, Hybrid, Electric }
 /// <summary>
 /// The current state of the vehicle.
 /// </summary>
-public enum VehicleState { InService, InMaintainance, Retired }
+public enum VehicleState { InService, InMaintenance, Retired }
 
 /// <summary>
 /// The stage a booking is at.

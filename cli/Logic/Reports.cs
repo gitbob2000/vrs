@@ -35,7 +35,7 @@ public class Reports(Database db, Clock clock)
         {
             if (v.State != VehicleState.Retired) vehicles++;
             if (v.State == VehicleState.InService) inService++;
-            if (v.State == VehicleState.InMaintainance) inMaintainance++;
+            if (v.State == VehicleState.InMaintenance) inMaintainance++;
         }
 
         int onRent = 0, booked = 0, overdue = 0;

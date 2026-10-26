@@ -3,7 +3,7 @@ namespace vrs.Interface;
 /// <summary>
 /// Every piece of console output goes through here
 /// </summary>
-public static class Ui
+public static class LineInterface
 {
     /// <summary>Colour is off when output is redirected to a file or pipe.</summary>
     private static readonly bool UseColor = !Console.IsOutputRedirected;

@@ -63,7 +63,7 @@ public class RentalServiceTests
     }
 
     [Theory]
-    [InlineData(VehicleState.InMaintainance)]
+    [InlineData(VehicleState.InMaintenance)]
     [InlineData(VehicleState.Retired)]
     public void Vehicles_out_of_service_cannot_be_booked(VehicleState status)
     {
