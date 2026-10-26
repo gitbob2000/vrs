@@ -9,7 +9,7 @@ using vrs.Schema;
 namespace vrs.Logic;
 
 /// <summary>Headline counts for the fleet, plus total revenue received.</summary>
-public record FleetSummary(int Vehicles, int InService, int OnRent, int InMaintainance, int Customers,
+public record FleetSummary(int Vehicles, int InService, int OnRent, int InMaintenance, int Customers,
                            int OpenBookings, int Overdue, decimal TotalRevenue);
 /// <summary>Paid rentals and revenue for one vehicle category.</summary>
 public record CategoryRevenue(string Category, int Rentals, decimal Revenue, decimal AverageTicket);
@@ -30,12 +30,12 @@ public class Reports(Database db, Clock clock)
     /// <summary>Counts vehicles, rentals and customers, and totals the money received.</summary>
     public FleetSummary Summary()
     {
-        int vehicles = 0, inService = 0, inMaintainance = 0;
+        int vehicles = 0, inService = 0, InMaintenance = 0;
         foreach (Vehicle v in db.Vehicles.Values)
         {
             if (v.State != VehicleState.Retired) vehicles++;
             if (v.State == VehicleState.InService) inService++;
-            if (v.State == VehicleState.InMaintenance) inMaintainance++;
+            if (v.State == VehicleState.InMaintenance) InMaintenance++;
         }
 
         int onRent = 0, booked = 0, overdue = 0;
@@ -47,7 +47,7 @@ public class Reports(Database db, Clock clock)
             if (Rules.IsOverdue(r, clock.Today)) overdue++;
             if (IsPaid(r)) revenue += r.AmountCharged;
         }
-        return new FleetSummary(vehicles, inService, onRent, inMaintainance, db.Customers.Count, booked, overdue, revenue);
+        return new FleetSummary(vehicles, inService, onRent, InMaintenance, db.Customers.Count, booked, overdue, revenue);
     }
 
     /// <summary>Revenue from paid rentals by vehicle category, highest first.</summary>

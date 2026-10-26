@@ -111,7 +111,7 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
         // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault
         switch (vehicle.State)
         {
-            case VehicleState.InMaintainance: return "Maintenance";
+            case VehicleState.InMaintenance: return "Maintenance";
             case VehicleState.Retired: return "Retired";
         }
 
