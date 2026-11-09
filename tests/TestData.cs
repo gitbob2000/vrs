@@ -1,3 +1,5 @@
+using vrs.Tools;
+
 namespace vrs.tests;
 
 internal static class TestData
@@ -15,6 +17,13 @@ internal static class TestData
 
     public static Customer Customer(int age = 40, LicenceClass licences = LicenceClass.B, int points = 0) =>
         new Customer(1, "Test Person", "test@example.com", Today.AddYears(-age).AddDays(-10), licences, points);
+    
+    public static Database DemoDatabase()
+    {
+        var db = new Database();
+        DemoData.Fill(db, Today);
+        return db;
+    }
     
     // <summary>A service over an empty database, with a clock the test controls.</summary>
     public class World

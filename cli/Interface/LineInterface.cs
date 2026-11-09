@@ -42,7 +42,7 @@ public static class LineInterface
     public static void Header(string title)
     {
         Console.WriteLine();
-        Write("  | ", Accent);
+        Write("   ", Accent);
         Write(title.ToUpperInvariant() + "\n", ConsoleColor.White);
         Write("  " + new string('-', Math.Max(title.Length + 2, 40)) + "\n", MutedColor);
     }
