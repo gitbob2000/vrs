@@ -11,7 +11,7 @@ public class FleetScreen(Session session)
     /// <summary>Shows the fleet menu.</summary>
     public void Run()
     {
-        new Menu("Fleet", () => $"{session.Db.Vehicles.Values.Count(v => v.State != VehicleState.Retired)} active vehicles")
+        new Menu("vrs | Fleet", () => $"{session.Db.Vehicles.Values.Count(v => v.State != VehicleState.Retired)} active vehicles")
             .Add("1", "List all vehicles", () => Print(session.Rentals.SearchVehicles(new VehicleFilter())))
             .Add("2", "Search & filter", Search)
             .Add("3", "Find vehicles available for dates", FindAvailable)

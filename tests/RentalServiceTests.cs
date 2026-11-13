@@ -65,10 +65,10 @@ public class RentalServiceTests
     [Theory]
     [InlineData(VehicleState.InMaintenance)]
     [InlineData(VehicleState.Retired)]
-    public void Vehicles_out_of_service_cannot_be_booked(VehicleState status)
+    public void Vehicles_out_of_service_cannot_be_booked(VehicleState state)
     {
         Vehicle car = _w.AddCar();
-        _w.Service.SetVehicleState(car.Registration, status);
+        _w.Service.SetVehicleState(car.Registration, state);
         Assert.Throws<Error>(() => _w.Service.Book(_w.AddCustomer().Id, car.Registration, Days(0, 2)));
     }
 
