@@ -19,6 +19,7 @@ try
         .AddSubmenu("1", "Rental desk  (book, pick up, return)", new RentalScreen(session).Run)
         .AddSubmenu("2", "Fleet", new FleetScreen(session).Run)
         .AddSubmenu("3", "Customers", new CustomerScreen(session).Run)
+        .AddSubmenu("4", "Reports & export", new ReportScreen(session).Run)
         .Run(backLabel: "Exit");
 }
 catch (EndOfInput)
