@@ -6,6 +6,9 @@ using vrs.Tools;
 // Temporary entry point
 LineInterface.Init();
 
+if (args.Length > 0 && args[0] == "bench")
+    return Benchmark.Run(args.Length > 1 ? int.Parse(args[1]) : 10_000);
+
 Database db = new();
 DemoData.Fill(db, DateOnly.FromDateTime(DateTime.Now));
 Clock clock = new();

@@ -37,7 +37,11 @@ public class Database
     /// The id to give the next new rental.
     /// </summary>
     public int NextRentalId { get; set; } = 1;
-
+    
+    /// <summary>
+    /// Open rentals by vehicle, for quick clash checks. Kept in sync with AddRental.
+    /// </summary>
+    public AvailabilityIndex Availability { get; } = new();
     /// <summary>
     /// Index of rentals by customer id, kept in sync with AddRental.
     /// </summary>
@@ -111,6 +115,9 @@ public class Database
             _rentalsByCustomer[rental.CustomerId] = list;
         }
         list.Add(rental);
+        
+        if (Rules.IsOpen(rental))
+            Availability.Add(rental);
     }
 
     /// <summary>

@@ -68,7 +68,7 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
     public void SetVehicleState(string registration, VehicleState state)
     {
         Vehicle vehicle = Db.GetVehicle(registration);
-        var open = OpenRentals(vehicle.Registration);
+        var open = Db.Availability.OpenRentals(vehicle.Registration);
 
         if (vehicle.State == VehicleState.Retired)
             throw new Error($"{vehicle.Registration} is retired and cannot change state.");
@@ -115,7 +115,7 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
             case VehicleState.Retired: return "Retired";
         }
 
-        var open = OpenRentals(vehicle.Registration);
+        var open = Db.Availability.OpenRentals(vehicle.Registration);
         foreach (Rental r in open)
         {
             if (r.State == RentalState.Active)
@@ -223,7 +223,7 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
             throw new Error($"Rental #{rental.Id} ended on {rental.Period.End:yyyy-MM-dd}; cancel it instead.");
         if (vehicle.State != VehicleState.InService)
             throw new Error($"{vehicle.Registration} is {vehicle.State} and cannot be handed out.");
-        if (OpenRentals(vehicle.Registration).Any(r => r.State == RentalState.Active))
+        if (Db.Availability.OpenRentals(vehicle.Registration).Any(r => r.State == RentalState.Active))
             throw new Error($"{vehicle.Registration} has not been returned by the previous renter yet.");
 
         rental.State = RentalState.Active;
@@ -260,6 +260,7 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
         rental.EndOdometer = odometer;
         rental.AmountCharged = total;
         customer.LoyaltyPoints += points;
+        Db.Availability.Remove(rental);
 
         Changed("rental.return", $"#{rental.Id} {vehicle.Registration} charged {total:N2} (late {lateFee:N2}, mileage {mileageFee:N2})");
         return new ReturnSummary(lateDays, lateFee, distance, excessKm, mileageFee, total, points);
@@ -275,6 +276,7 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
         decimal fee = Pricing.CancellationFee(rental, Clock.Today);
         rental.State = RentalState.Cancelled;
         rental.AmountCharged = fee;
+        Db.Availability.Remove(rental);
         Changed("rental.cancel", $"#{rental.Id} fee {fee:N2}");
         return fee;
     }
@@ -314,33 +316,14 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
         if (Rules.Age(customer, period.Start) < Rules.MinimumAge)
             throw new Error($"Drivers must be at least {Rules.MinimumAge}.");
 
-        Rental? conflict = FindConflict(vehicle.Registration, period, today);
+        Rental? conflict = Db.Availability.FindConflict(vehicle.Registration, period, today);
         if (conflict != null)
             throw new Error($"{vehicle.Registration} is already booked {conflict.Period} (rental #{conflict.Id}).");
     }
 
-    /// <summary>Booked or Active rentals of the vehicle, earliest first.</summary>
-    private List<Rental> OpenRentals(string registration) =>
-    [
-        .. Db.Rentals.Values
-            .Where(r => Rules.IsOpen(r) &&
-                        r.VehicleRegistration.Equals(registration, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(r => r.Period.Start)
-    ];
-
-    /// <summary>The open rental that clashes with the period, or null. An overdue rental blocks today.</summary>
-    private Rental? FindConflict(string registration, DateRange period, DateOnly today)
-    {
-        foreach (Rental r in OpenRentals(registration))
-        {
-            if (period.Start <= today && Rules.IsOverdue(r, today) || r.Period.Overlaps(period)) return r;
-        }
-        return null;
-    }
-
     /// <summary>True if the vehicle is in service and has no clash with the period.</summary>
     private bool IsFree(Vehicle v, DateRange period) =>
-        v.State == VehicleState.InService && FindConflict(v.Registration, period, Clock.Today) == null;
+        v.State == VehicleState.InService && Db.Availability.FindConflict(v.Registration, period, Clock.Today) == null;
 
     /// <summary>True if the registration, make or model contains the text.</summary>
     private static bool MatchesText(Vehicle v, string text) =>
