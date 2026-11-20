@@ -9,6 +9,10 @@ namespace vrs.Logic;
 public class Database
 {
     /// <summary>
+    /// Limit audit entries.
+    /// </summary>
+    public const int MaxAuditEntries = 1000;
+    /// <summary>
     /// Vehicles keyed by registration.
     /// </summary>
     public Dictionary<string, Vehicle> Vehicles { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -126,6 +130,8 @@ public class Database
     public void Log(DateTimeOffset at, string action, string details)
     {
         Audit.Add(new AuditEntry(at, action, details));
+        if (Audit.Count > MaxAuditEntries)
+            Audit.RemoveRange(0, Audit.Count - MaxAuditEntries);
     }
 
     /// <summary>

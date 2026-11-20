@@ -155,9 +155,14 @@ public class Reports(Database db, Clock clock)
         }
     }
 
-    /// <summary>Makes a value safe for a CSV cell; quotes it if it has a comma, quote or newline.</summary>
+    /// <summary>
+    /// Makes a value safe for a CSV cell; quotes it if it has a comma, quote or newline.
+    /// Also puts an ' in front of = + - @ so spreadsheet apps don't run it as a formula.
+    /// </summary>
     public static string Csv(string value)
     {
+        if (value.Length > 0 && "=+-@".Contains(value[0]))
+            value = "'" + value;
         if (value.IndexOfAny([',', '"', '\r', '\n']) < 0)
             return value;
         return "\"" + value.Replace("\"", "\"\"") + "\"";
