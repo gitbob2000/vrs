@@ -1,4 +1,5 @@
 using vrs.Schema;
+using vrs.Storage;
 
 namespace vrs.Interface;
 
@@ -94,6 +95,10 @@ public class Menu(string title, Func<string>? subtitle = null)
         catch (Error ex)
         {
             LineInterface.Error(ex.Message);
+        }
+        catch (SaveFileError ex)
+        {
+            LineInterface.Error($"Storage problem: {ex.Message}");
         }
         catch (IOException ex)
         {

@@ -1,16 +1,21 @@
 using vrs.Interface;
 using vrs.Logic;
 using vrs.Schema;
+using vrs.Storage;
 
 namespace vrs.Screens;
 
 /// <summary>Everything the screens share, plus the "pick a customer / vehicle / rental" prompts.</summary>
-public class Session(RentalService rentals, Reports reports)
+public class Session(RentalService rentals, Reports reports, SaveFile file, string password)
 {
     /// <summary>Makes every change to the data.</summary>
     public RentalService Rentals { get; } = rentals;
     /// <summary>Works out the report figures.</summary>
     public Reports Reports { get; } = reports;
+    /// <summary>The encrypted data file.</summary>
+    public SaveFile File { get; } = file;
+    /// <summary>The master password, used to re-open the file for checks.</summary>
+    public string Password { get; set; } = password;
 
     /// <summary>The data, for reading.</summary>
     public Database Db => Rentals.Db;
