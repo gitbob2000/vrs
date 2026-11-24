@@ -128,18 +128,24 @@ public static class App
         if (!file.Exists)
             return CreateNew(file);
 
-        for (int attempt = 1; ; attempt++)
+        for (int attempt = 1;; attempt++)
         {
             string password = Input.Password("Master password");
             try
             {
                 return (file.Open(password), password);
             }
-            catch (SaveFileError ex) when (ex.Kind == SaveFileErrorKind.WrongPasswordOrTampered && attempt < MaxPasswordAttempts)
+            catch (SaveFileError ex) when (ex.Kind is SaveFileErrorKind.WrongPasswordOrTampered 
+                                               or SaveFileErrorKind.InvalidFormat 
+                                               or SaveFileErrorKind.CorruptData)
             {
+                Database? restored = TryRestoreBackup(file, password);
+                if (restored != null)
+                    return (restored, password);
+
+                if (attempt >= MaxPasswordAttempts || ex.Kind != SaveFileErrorKind.WrongPasswordOrTampered) throw;
                 LineInterface.Error($"{ex.Message} ({MaxPasswordAttempts - attempt} attempt(s) left)");
             }
-
         }
     }
 
@@ -184,5 +190,33 @@ public static class App
                 return first;
             LineInterface.Error("The passwords do not match. Try again.");
         }
+    }
+    
+    /// <summary>
+    /// If the main file fails its check but the backup opens with the same password, the main file
+    /// was damaged or edited (not a typo). Offer to restore the backup, and keep the bad file aside.
+    /// </summary>
+    private static Database? TryRestoreBackup(SaveFile file, string password)
+    {
+        if (!File.Exists(file.BackupPath)) return null;
+
+        Database backupDb;
+        using (SaveFile backup = new(file.BackupPath))
+        {
+            try { backupDb = backup.Open(password); }
+            catch (SaveFileError) { return null; }
+        }
+
+        LineInterface.Warning("The data file failed its integrity check (corrupted or modified outside the app),");
+        LineInterface.Warning($"but the backup from {File.GetLastWriteTime(file.BackupPath):yyyy-MM-dd HH:mm} is intact.");
+        LineInterface.Muted("  Restoring it loses only the most recent change made after that backup.");
+        if (!Input.Confirm("Restore from the backup?", defaultValue: true))
+            return null;
+
+        string damagedCopy = $"{file.FilePath}.damaged-{DateTime.Now:yyyyMMddHHmmss}";
+        File.Move(file.FilePath, damagedCopy);
+        file.Create(password, backupDb);
+        LineInterface.Success($"Restored. The damaged file was kept as {damagedCopy}.");
+        return backupDb;
     }
 }
