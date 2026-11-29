@@ -168,6 +168,10 @@ public class SaveFile : IDisposable
         CheckPasswordStrength(newPassword);
         SetKey(newPassword, RandomNumberGenerator.GetBytes(SaltSize), _newKeyIterations);
         Save(db);
+        // HACK: It is not pretty but gets the job done.
+        // The first save moved the old-password file into .bak; save again so the backup uses the
+        // new password too. Otherwise the old password could still open the backup and restore it.
+        Save(db);
     }
 
     /// <summary>At least 8 characters, mixing letters with digits or symbols.</summary>

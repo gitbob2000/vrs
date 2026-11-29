@@ -179,6 +179,17 @@ public class SaveFileTests : IDisposable
     }
 
     [Fact]
+    public void Change_password_also_re_keys_the_backup()
+    {
+        using (SaveFile file = CreateFile())
+            file.ChangePassword(Password, "new-pass-123", TestData.DemoDatabase());
+
+        using SaveFile backup = new(DataFile + ".bak", FastIterations);
+        Assert.Throws<SaveFileError>(() => backup.Open(Password));
+        Assert.NotEmpty(backup.Open("new-pass-123").Vehicles);
+    }
+
+    [Fact]
     public void Saving_while_locked_is_refused()
     {
         using var file = new SaveFile(DataFile, FastIterations);
