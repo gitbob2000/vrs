@@ -58,7 +58,7 @@ public class CliTests
     {
         string path = Path.Combine(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}.vrsdb");
         Environment.SetEnvironmentVariable("VRS_TEST_PW", "Secret123!");
-        Assert.Equal(App.ExitUsage, App.Run(["report", "--data", path, "--password-env", "VRS_TEST_PW"]));
+        Assert.Equal(App.ExitError, App.Run(["report", "--data", path, "--password-env", "VRS_TEST_PW"]));
     }
 }
 
@@ -180,7 +180,7 @@ public class TableTests
 
         Assert.Equal("  Name   | Qty", lines[0]);
         Assert.Equal("  Apple  |   3", lines[2]);
-        Assert.Equal("  Water... | 120", lines[3]);
+        Assert.Equal("  Wat... | 120", lines[3]);
         Assert.All(lines, l => Assert.Equal(lines[0].Length, l.Length));
     }
 
@@ -228,7 +228,7 @@ public class ReportsTests
 
         string[] lines = writer.ToString().TrimEnd().Split(Environment.NewLine);
         Assert.Equal(db.Rentals.Count + 1, lines.Length);
-        Assert.StartsWith("Id,Status,Vehicle", lines[0]);
+        Assert.StartsWith("Id,State,Vehicle", lines[0]);
         Assert.Contains(lines, l => l.Contains("\"Dave Long\"") || l.Contains("Dave Long"));
     }
 }

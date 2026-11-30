@@ -11,13 +11,9 @@ namespace vrs;
 public static class App
 {
     /// <summary>Exit codes: success, error, bad arguments, and wrong password.</summary>
-    private const int ExitOk = 0, ExitError = 1;
-
-    /// <summary>Exit codes: success, error, bad arguments, and wrong password.</summary>
-    public const int ExitUsage = 2;
-
-    /// <summary>Exit codes: success, error, bad arguments, and wrong password.</summary>
-    private const int ExitAuth = 3;
+    // ReSharper disable MemberCanBePrivate.Global
+    public const int ExitOk = 0, ExitError = 1, ExitUsage = 2, ExitAuth = 3;
+    // ReSharper restore MemberCanBePrivate.Global
 
     /// <summary>Password tries allowed before giving up.</summary>
     private const int MaxPasswordAttempts = 3;
