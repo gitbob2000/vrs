@@ -2,9 +2,10 @@ using System.Diagnostics;
 using vrs.Interface;
 using vrs.Logic;
 using vrs.Schema;
-// ReSharper disable ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
 // ReSharper disable LoopCanBeConvertedToQuery
+// ReSharper disable SuggestVarOrType_Elsewhere
 // ReSharper disable InvocationIsCultureSensitive
+// ReSharper disable ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
 
 namespace vrs.Tools;
 
@@ -18,7 +19,7 @@ public static class Benchmark
     {
         LineInterface.Header($"Availability search benchmark ({rentalCount:N0} rentals)");
         DateOnly today = new(2026, 1, 1);
-        Random random = new(42);  // fixed seed, so every run is the same
+        Random random = new(876235);  // fixed seed, so every run is the same
         Database db = new();
         RentalService service = new(db, new Pricing(), new Clock(today));
 
@@ -51,8 +52,8 @@ public static class Benchmark
         var ranges = new DateRange[queries];
         for (int i = 0; i < queries; i++)
             ranges[i] = DateRange.FromDays(today.AddDays(random.Next(0, 300)), random.Next(1, 10));
-        var vehicles = db.Vehicles.Values.ToList();
-        var allRentals = db.Rentals.Values.ToList();
+        List<Vehicle> vehicles = db.Vehicles.Values.ToList();
+        List<Rental> allRentals = db.Rentals.Values.ToList();
 
         // Plain scan; for each vehicle, look at every rental in the system.
         timer.Restart();
@@ -77,7 +78,10 @@ public static class Benchmark
         double indexMs = timer.Elapsed.TotalMilliseconds;
 
         new Table()
-            .Column("Strategy").Column("Complexity").Column("Time (ms)", rightAlign: true).Column("Free results", rightAlign: true)
+            .Column("Strategy")
+            .Column("Complexity")
+            .Column("Time (ms)", rightAlign: true)
+            .Column("Free results", rightAlign: true)
             .Row("Plain scan", "O(V * R)", scanMs.ToString("N1"), scanFree.ToString("N0"))
             .Row(ConsoleColor.Green, "Availability index", "O(V * log k)", indexMs.ToString("N1"), indexFree.ToString("N0"))
             .Print();

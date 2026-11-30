@@ -1,4 +1,6 @@
 using vrs.Schema;
+// ReSharper disable LoopCanBeConvertedToQuery
+// ReSharper disable ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
 
 namespace vrs.Logic;
 
@@ -10,35 +12,35 @@ public class Pricing
     /// <summary>Tax added on top of the subtotal.</summary>
     public decimal TaxRate = 0.20m;
     /// <summary>Extra charge for drivers under Rules.YoungDriverAge.</summary>
-    public const decimal YoungDriverSurcharge = 0.15m;
+    private const decimal YoungDriverSurcharge = 0.15m;
     /// <summary>Discount for rentals of 7 days or more.</summary>
-    public const decimal WeeklyDiscount = 0.10m;
+    private const decimal WeeklyDiscount = 0.10m;
     /// <summary>Discount for rentals of 28 days or more (replaces the weekly discount).</summary>
-    public const decimal MonthlyDiscount = 0.25m;
+    private const decimal MonthlyDiscount = 0.25m;
     /// <summary>Discount for electric vehicles.</summary>
-    public const decimal EcoDiscount = 0.05m;
+    private const decimal EcoDiscount = 0.05m;
     /// <summary>Discount for Silver loyalty members.</summary>
-    public const decimal SilverDiscount = 0.05m;
+    private const decimal SilverDiscount = 0.05m;
     /// <summary>Discount for Gold loyalty members.</summary>
-    public const decimal GoldDiscount = 0.10m;
+    private const decimal GoldDiscount = 0.10m;
 
     /// <summary>Daily price of the GPS extra.</summary>
-    public const decimal GpsPerDay = 5m;
+    private const decimal GpsPerDay = 5m;
     /// <summary>Daily price of the child seat extra.</summary>
-    public const decimal ChildSeatPerDay = 4m;
+    private const decimal ChildSeatPerDay = 4m;
     /// <summary>Daily price of the additional driver extra.</summary>
-    public const decimal AdditionalDriverPerDay = 9m;
+    private const decimal AdditionalDriverPerDay = 9m;
     /// <summary>Daily price of the full insurance extra.</summary>
-    public const decimal FullInsurancePerDay = 15m;
+    private const decimal FullInsurancePerDay = 15m;
 
     /// <summary>Each late day costs this times the daily price (1.5 = 150%).</summary>
-    public const decimal LateFeeMultiplier = 1.5m;
+    private const decimal LateFeeMultiplier = 1.5m;
     /// <summary>Kilometres included free for each rental day.</summary>
-    public const int FreeKmPerDay = 250;
+    private const int FreeKmPerDay = 250;
     /// <summary>Charge for each kilometre over the free allowance.</summary>
-    public const decimal ExcessPerKm = 0.25m;
+    private const decimal ExcessPerKm = 0.25m;
     /// <summary>Cancelling at least this many days before the start is free.</summary>
-    public const int FreeCancellationDays = 2;
+    private const int FreeCancellationDays = 2;
 
     /// <summary>
     /// Builds an itemised quote: rental, insurance and extras, then surcharges and discounts, then tax.
@@ -90,8 +92,9 @@ public class Pricing
     /// <summary>Fee for returning late; LateFeeMultiplier times the daily price per late day, plus tax.</summary>
     public decimal LateFee(Vehicle vehicle, int lateDays)
     {
-        if (lateDays <= 0) return 0m;
-        return Money(Rules.DailyPrice(vehicle) * LateFeeMultiplier * lateDays * (1 + TaxRate));
+        return lateDays <= 0 
+            ? 0m 
+            : Money(Rules.DailyPrice(vehicle) * LateFeeMultiplier * lateDays * (1 + TaxRate));
     }
 
     /// <summary>Kilometres over the free allowance (FreeKmPerDay per day), and what they cost with tax.</summary>
@@ -102,15 +105,16 @@ public class Pricing
     }
 
     /// <summary>Free if cancelled FreeCancellationDays or more before the start; otherwise one day's share of the total.</summary>
-    public decimal CancellationFee(Rental rental, DateOnly today)
+    public static decimal CancellationFee(Rental rental, DateOnly today)
     {
         int daysUntilStart = rental.Period.Start.DayNumber - today.DayNumber;
-        if (daysUntilStart >= FreeCancellationDays) return 0m;
-        return Money(rental.Quote.Total / Math.Max(1, rental.Quote.Days));
+        return daysUntilStart >= FreeCancellationDays 
+            ? 0m 
+            : Money(rental.Quote.Total / Math.Max(1, rental.Quote.Days));
     }
 
     /// <summary>Daily price of one extra, or 0 if unknown.</summary>
-    public decimal ExtraPerDay(RentalExtras extra)
+    private static decimal ExtraPerDay(RentalExtras extra)
     {
         return extra switch
         {
@@ -123,7 +127,7 @@ public class Pricing
     }
 
     /// <summary>Readable name of one extra, e.g. "Child seat".</summary>
-    public static string Describe(RentalExtras extra)
+    private static string Describe(RentalExtras extra)
     {
         return extra switch
         {

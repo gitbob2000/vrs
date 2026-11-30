@@ -1,6 +1,7 @@
 using vrs.Interface;
 using vrs.Logic;
 using vrs.Schema;
+// ReSharper disable SuggestVarOrType_Elsewhere
 // ReSharper disable InvocationIsCultureSensitive
 
 namespace vrs.Screens;
@@ -61,11 +62,16 @@ public class CustomerScreen(Session session)
         LineInterface.KeyValue("Loyalty", $"{c.LoyaltyPoints:N0} pts - {tier}", tierColor);
         LineInterface.KeyValue("Account", c.IsBlocked ? "BLOCKED" : "Good standing", c.IsBlocked ? ConsoleColor.Red : ConsoleColor.Green);
 
-        var rentals = session.Db.RentalsOf(c.Id);
+        List<Rental> rentals = session.Db.RentalsOf(c.Id);
         LineInterface.KeyValue("Lifetime spend", rentals.Sum(r => r.AmountCharged).ToString("N2"));
 
         LineInterface.Header("Rental history");
-        Table table = new Table().Column("#", true).Column("Vehicle").Column("Period").Column("State").Column("Charged", true);
+        Table table = new Table()
+            .Column("#", true)
+            .Column("Vehicle")
+            .Column("Period")
+            .Column("State")
+            .Column("Charged", true);
         foreach (Rental r in rentals.OrderByDescending(r => r.Period.Start))
             table.Row(Session.RentalColor(r, session.Today), r.Id.ToString(), r.VehicleRegistration, r.Period.ToString(), r.State.ToString(), r.AmountCharged.ToString("N2"));
         table.Print("No rentals yet.");
@@ -101,8 +107,14 @@ public class CustomerScreen(Session session)
     /// <summary>Prints customers as a table; blocked ones in red.</summary>
     private void Print(List<Customer> customers)
     {
-        Table table = new Table().Column("#", true).Column("Name").Column("Email").Column("Age", true)
-            .Column("Licences").Column("Tier").Column("Rentals", true);
+        Table table = new Table()
+            .Column("#", true)
+            .Column("Name")
+            .Column("Email")
+            .Column("Age", true)
+            .Column("Licences")
+            .Column("Tier")
+            .Column("Rentals", true);
         foreach (Customer c in customers)
         {
             table.Row(c.IsBlocked ? ConsoleColor.Red : null,

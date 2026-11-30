@@ -1,6 +1,7 @@
 using vrs.Interface;
 using vrs.Logic;
 using vrs.Schema;
+// ReSharper disable SuggestVarOrType_Elsewhere
 // ReSharper disable InvocationIsCultureSensitive
 
 namespace vrs.Screens;
@@ -64,8 +65,13 @@ public class FleetScreen(Session session)
         LineInterface.KeyValue("State", session.Rentals.DescribeAvailability(v), StateColor(v));
 
         LineInterface.Header("Recent rentals");
-        Table table = new Table().Column("#", true).Column("State").Column("Customer").Column("Period").Column("Charged", true);
-        var history = session.Db.Rentals.Values
+        Table table = new Table()
+            .Column("#", true)
+            .Column("State")
+            .Column("Customer")
+            .Column("Period")
+            .Column("Charged", true);
+        IEnumerable<Rental> history = session.Db.Rentals.Values
             .Where(r => r.VehicleRegistration == v.Registration)
             .OrderByDescending(r => r.Period.Start)
             .Take(10);
@@ -92,7 +98,7 @@ public class FleetScreen(Session session)
         string make = Input.Text("Make", validate: NotTooLong);
         string model = Input.Text("Model", validate: NotTooLong);
         int year = Input.Int("Year", Vehicle.OldestYear, session.Today.Year + 1, session.Today.Year);
-        var fuel = Input.Enum<FuelType>("Fuel");
+        FuelType fuel = Input.Enum<FuelType>("Fuel");
         decimal rate = Input.Decimal("Daily rate", 1, 10_000);
         int odometer = Input.Int("Odometer (km)", 0, 2_000_000, 0);
 
@@ -149,9 +155,14 @@ public class FleetScreen(Session session)
     private void Print(List<Vehicle> vehicles)
     {
         Table table = new Table()
-            .Column("Reg").Column("Vehicle", maxWidth: 28).Column("Type").Column("Details").Column("Fuel")
-            .Column("£/day", rightAlign: true).Column("State", maxWidth: 26);
-        foreach (var v in vehicles)
+            .Column("Reg")
+            .Column("Vehicle", maxWidth: 28)
+            .Column("Type")
+            .Column("Details")
+            .Column("Fuel")
+            .Column("£/day", rightAlign: true)
+            .Column("State", maxWidth: 26);
+        foreach (Vehicle v in vehicles)
         {
             table.Row(StateColor(v), v.Registration, Rules.DisplayName(v), Rules.Category(v), Rules.Details(v), v.Fuel.ToString(),
                 Rules.DailyPrice(v).ToString("N2"), session.Rentals.DescribeAvailability(v));

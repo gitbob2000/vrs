@@ -8,7 +8,7 @@ namespace vrs.Tools;
 /// </summary>
 public static class DemoData
 {
-    public static List<Vehicle> Fleet() =>
+    private static List<Vehicle> Fleet() =>
     [
         new Car("AB21 CDE", "Toyota", "Corolla", 2021, FuelType.Hybrid, 42m, seats: 5, odometer: 31_200),
         new Car("EV23 TSL", "Tesla", "Model 3", 2023, FuelType.Electric, 79m, seats: 5, isPremium: true, odometer: 12_450),
@@ -30,37 +30,37 @@ public static class DemoData
         foreach (Vehicle vehicle in Fleet())
             service.AddVehicle(vehicle);
 
-        Customer alice = service.RegisterCustomer("Joe Doe", "joe.doe@example.com", new DateOnly(1988, 4, 12), LicenceClass.B);
+        Customer joe = service.RegisterCustomer("Joe Doe", "joe.doe@example.com", new DateOnly(1988, 4, 12), LicenceClass.B);
         Customer ben = service.RegisterCustomer("Ben Smith", "ben.smith@example.com", new DateOnly(2002, 9, 30), LicenceClass.A | LicenceClass.B);
-        Customer chloe = service.RegisterCustomer("Dave Long", "dave.long@example.com", new DateOnly(1975, 1, 5), LicenceClass.B | LicenceClass.C1);
-        Customer dev = service.RegisterCustomer("David Short", "david.short@example.com", new DateOnly(1994, 7, 21), LicenceClass.B);
-        Customer erin = service.RegisterCustomer("Eric Sherrif", "eric.sherrif@example.com", new DateOnly(1999, 11, 2), LicenceClass.A | LicenceClass.B);
+        Customer dave = service.RegisterCustomer("Dave Long", "dave.long@example.com", new DateOnly(1975, 1, 5), LicenceClass.B | LicenceClass.C1);
+        Customer david = service.RegisterCustomer("David Short", "david.short@example.com", new DateOnly(1994, 7, 21), LicenceClass.B);
+        Customer eric = service.RegisterCustomer("Eric Sherrif", "eric.sherrif@example.com", new DateOnly(1999, 11, 2), LicenceClass.A | LicenceClass.B);
 
-        CompletedRental(service, clock, today, alice, "AB21 CDE", 0, 5, 620, 0, RentalExtras.Gps);
-        CompletedRental(service, clock, today, chloe, "VN22 LUT", 2, 3, 410, 1, RentalExtras.FullInsurance);
+        CompletedRental(service, clock, today, joe, "AB21 CDE", 0, 5, 620, 0, RentalExtras.Gps);
+        CompletedRental(service, clock, today, dave, "VN22 LUT", 2, 3, 410, 1, RentalExtras.FullInsurance);
         CompletedRental(service, clock, today, ben, "MC23 DUC", 4, 4, 1300, 0, RentalExtras.None);
-        CompletedRental(service, clock, today, dev, "EV23 TSL", 10, 7, 1500, 0, RentalExtras.AdditionalDriver);
-        CompletedRental(service, clock, today, alice, "BM24 X5M", 20, 10, 2100, 0, RentalExtras.ChildSeat | RentalExtras.FullInsurance);
-        CompletedRental(service, clock, today, erin, "FD19 KAA", 25, 3, 300, 2, RentalExtras.None);
-        CompletedRental(service, clock, today, chloe, "VN21 TRN", 33, 14, 2900, 0, RentalExtras.None);
-        CompletedRental(service, clock, today, alice, "EV23 TSL", 40, 6, 900, 0, RentalExtras.Gps);
-        CompletedRental(service, clock, today, dev, "VW22 GLF", 45, 4, 350, 0, RentalExtras.None);
+        CompletedRental(service, clock, today, david, "EV23 TSL", 10, 7, 1500, 0, RentalExtras.AdditionalDriver);
+        CompletedRental(service, clock, today, joe, "BM24 X5M", 20, 10, 2100, 0, RentalExtras.ChildSeat | RentalExtras.FullInsurance);
+        CompletedRental(service, clock, today, eric, "FD19 KAA", 25, 3, 300, 2, RentalExtras.None);
+        CompletedRental(service, clock, today, dave, "VN21 TRN", 33, 14, 2900, 0, RentalExtras.None);
+        CompletedRental(service, clock, today, joe, "EV23 TSL", 40, 6, 900, 0, RentalExtras.Gps);
+        CompletedRental(service, clock, today, david, "VW22 GLF", 45, 4, 350, 0, RentalExtras.None);
 
         clock.SetToday(today.AddDays(-20));
         Rental cancelled = service.Book(ben.Id, "AB21 CDE", DateRange.FromDays(today.AddDays(-5), 3));
         service.Cancel(cancelled.Id);
 
         clock.SetToday(today.AddDays(-6));
-        Rental overdue = service.Book(erin.Id, "MC22 HND", DateRange.FromDays(clock.Today, 4));
+        Rental overdue = service.Book(eric.Id, "MC22 HND", DateRange.FromDays(clock.Today, 4));
         service.PickUp(overdue.Id);
 
         clock.SetToday(today.AddDays(-2));
-        Rental current = service.Book(dev.Id, "KI20 NRO", DateRange.FromDays(clock.Today, 5), RentalExtras.Gps);
+        Rental current = service.Book(david.Id, "KI20 NRO", DateRange.FromDays(clock.Today, 5), RentalExtras.Gps);
         service.PickUp(current.Id);
 
         clock.SetToday(today);
-        service.Book(alice.Id, "EV23 TSL", DateRange.FromDays(today.AddDays(3), 4), RentalExtras.FullInsurance);
-        service.Book(chloe.Id, "VN22 LUT", DateRange.FromDays(today.AddDays(7), 2));
+        service.Book(joe.Id, "EV23 TSL", DateRange.FromDays(today.AddDays(3), 4), RentalExtras.FullInsurance);
+        service.Book(dave.Id, "VN22 LUT", DateRange.FromDays(today.AddDays(7), 2));
         service.SetVehicleState("VW22 GLF", VehicleState.InMaintenance);
     }
 

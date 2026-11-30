@@ -1,4 +1,5 @@
 using static vrs.tests.TestData.World;
+// ReSharper disable SuggestVarOrType_Elsewhere
 
 namespace vrs.tests;
 
@@ -155,7 +156,7 @@ public class RentalServiceTests
         _w.Service.PickUp(_w.Service.Book(c.Id, car.Registration, Days(0, 1)).Id);
         _w.Clock.AdvanceDays(3);
 
-        var free = _w.Service.SearchVehicles(new VehicleFilter { FreeFor = DateRange.FromDays(_w.Clock.Today, 1) });
+        List<Vehicle> free = _w.Service.SearchVehicles(new VehicleFilter { FreeFor = DateRange.FromDays(_w.Clock.Today, 1) });
         Assert.Empty(free);
     }
 
@@ -230,7 +231,7 @@ public class RentalServiceTests
     }
 
     [Fact]
-    public void Retired_vehicle_status_is_final()
+    public void Retired_vehicle_state_is_final()
     {
         Vehicle car = _w.AddCar();
         _w.Service.SetVehicleState(car.Registration, VehicleState.Retired);
@@ -266,7 +267,7 @@ public class RentalServiceTests
         _w.AddCar("PRICY 1", 90m);
         _w.Service.AddVehicle(TestData.Van());
 
-        var cars = _w.Service.SearchVehicles(new VehicleFilter { Category = "car", SortBy = VehicleSort.PriceHighToLow });
+        List<Vehicle> cars = _w.Service.SearchVehicles(new VehicleFilter { Category = "car", SortBy = VehicleSort.PriceHighToLow });
         Assert.Equal(["PRICY 1", "CHEAP 1"], cars.Select(v => v.Registration));
         Assert.Single(_w.Service.SearchVehicles(new VehicleFilter { MaxDailyPrice = 25m }));
         Assert.Single(_w.Service.SearchVehicles(new VehicleFilter { Text = "transit" }));

@@ -2,6 +2,7 @@ using vrs.Interface;
 using vrs.Logic;
 using vrs.Schema;
 using vrs.Storage;
+// ReSharper disable SuggestVarOrType_Elsewhere
 
 namespace vrs.Screens;
 
@@ -31,7 +32,7 @@ public class Session(RentalService rentals, Reports reports, SaveFile file, stri
             if (int.TryParse(text, out int id) && Db.Customers.TryGetValue(id, out Customer? byId))
                 return byId;
 
-            var matches = Rentals.SearchCustomers(text);
+            List<Customer> matches = Rentals.SearchCustomers(text);
             switch (matches.Count)
             {
                 case 1:
@@ -55,7 +56,7 @@ public class Session(RentalService rentals, Reports reports, SaveFile file, stri
             if (Db.Vehicles.TryGetValue(text.Trim(), out Vehicle? exact))
                 return exact;
 
-            var matches = Rentals.SearchVehicles(new VehicleFilter { Text = text, IncludeRetired = true });
+            List<Vehicle> matches = Rentals.SearchVehicles(new VehicleFilter { Text = text, IncludeRetired = true });
             switch (matches.Count)
             {
                 case 1:
@@ -73,14 +74,14 @@ public class Session(RentalService rentals, Reports reports, SaveFile file, stri
     /// <summary>Lists the rentals with the given state and lets the user pick one.</summary>
     public Rental PickRental(string label, RentalState state)
     {
-        var candidates = Rentals.ListRentals(state);
+        List<Rental> candidates = Rentals.ListRentals(state);
         return candidates.Count == 0 
             ? throw new Error($"There are no {state.ToString().ToLowerInvariant()} rentals.") 
             : Input.Choose(label, candidates, Describe);
     }
 
     /// <summary>One line for a rental: id, vehicle, customer, period and an overdue flag.</summary>
-    public string Describe(Rental r)
+    private string Describe(Rental r)
     {
         string name = Db.GetCustomer(r.CustomerId).FullName;
         string overdue = Rules.IsOverdue(r, Today) ? "  OVERDUE" : "";

@@ -1,7 +1,8 @@
 using vrs.Schema;
+// ReSharper disable SuggestVarOrType_Elsewhere
 // ReSharper disable DefaultStringComparerUsage
-// ReSharper disable ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
 // ReSharper disable ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
+// ReSharper disable ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
 
 namespace vrs.Logic;
 
@@ -68,7 +69,7 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
     public void SetVehicleState(string registration, VehicleState state)
     {
         Vehicle vehicle = Db.GetVehicle(registration);
-        var open = Db.Availability.OpenRentals(vehicle.Registration);
+        List<Rental> open = Db.Availability.OpenRentals(vehicle.Registration);
 
         if (vehicle.State == VehicleState.Retired)
             throw new Error($"{vehicle.Registration} is retired and cannot change state.");
@@ -115,7 +116,7 @@ public class RentalService(Database db, Pricing pricing, Clock clock)
             case VehicleState.Retired: return "Retired";
         }
 
-        var open = Db.Availability.OpenRentals(vehicle.Registration);
+        List<Rental> open = Db.Availability.OpenRentals(vehicle.Registration);
         foreach (Rental r in open)
         {
             if (r.State == RentalState.Active)

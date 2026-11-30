@@ -3,6 +3,7 @@ using System.Text;
 using vrs.Interface;
 using vrs.Logic;
 using vrs.Schema;
+// ReSharper disable SuggestVarOrType_Elsewhere
 // ReSharper disable InvocationIsCultureSensitive
 
 namespace vrs.Screens;
@@ -41,9 +42,14 @@ public class ReportScreen(Session session)
     private void ByCategory()
     {
         LineInterface.Header("Revenue by category");
-        var rows = session.Reports.RevenueByCategory();
+        List<CategoryRevenue> rows = session.Reports.RevenueByCategory();
         decimal total = rows.Sum(r => r.Revenue);
-        Table table = new Table().Column("Category").Column("Rentals", true).Column("Revenue", true).Column("Avg ticket", true).Column("Share");
+        Table table = new Table()
+            .Column("Category")
+            .Column("Rentals", true)
+            .Column("Revenue", true)
+            .Column("Avg ticket", true)
+            .Column("Share");
         foreach (CategoryRevenue r in rows)
             table.Row(r.Category, r.Rentals.ToString(), r.Revenue.ToString("N2"), r.AverageTicket.ToString("N2"), Bar((double)(r.Revenue / Math.Max(total, 1))));
         table.Print("No revenue yet.");
@@ -52,9 +58,13 @@ public class ReportScreen(Session session)
     /// <summary>Prints revenue by month, with a bar against the best month.</summary>
     private void ByMonth()
     {
-        var rows = session.Reports.RevenueByMonth();
+        List<MonthlyRevenue> rows = session.Reports.RevenueByMonth();
         decimal max = rows.Count > 0 ? rows.Max(r => r.Revenue) : 1;
-        Table table = new Table().Column("Month").Column("Rentals", true).Column("Revenue", true).Column("");
+        Table table = new Table()
+            .Column("Month")
+            .Column("Rentals", true)
+            .Column("Revenue", true)
+            .Column("");
         foreach (MonthlyRevenue r in rows)
         {
             string month = new DateOnly(r.Year, r.Month, 1).ToString("MMM yyyy", CultureInfo.InvariantCulture);
@@ -68,7 +78,12 @@ public class ReportScreen(Session session)
     {
         DateRange window = new(session.Today.AddDays(-30), session.Today);
         LineInterface.Info($"Window: {window}");
-        Table table = new Table().Column("Reg").Column("Vehicle").Column("Days", true).Column("Utilisation").Column("Lifetime revenue", true);
+        Table table = new Table()
+            .Column("Reg")
+            .Column("Vehicle")
+            .Column("Days", true)
+            .Column("Utilisation")
+            .Column("Lifetime revenue", true);
         foreach (VehicleUsage u in session.Reports.Utilisation(window))
         {
             ConsoleColor? color = u.Utilisation >= 0.7 ? ConsoleColor.Green : u.Utilisation < 0.2 ? ConsoleColor.Yellow : null;
@@ -81,7 +96,12 @@ public class ReportScreen(Session session)
     /// <summary>Prints the customers who spent the most.</summary>
     private void TopCustomers()
     {
-        Table table = new Table().Column("#", true).Column("Customer").Column("Tier").Column("Rentals", true).Column("Spent", true);
+        Table table = new Table()
+            .Column("#", true)
+            .Column("Customer")
+            .Column("Tier")
+            .Column("Rentals", true)
+            .Column("Spent", true);
         int rank = 1;
         foreach (CustomerRanking r in session.Reports.TopCustomers())
         {
@@ -113,7 +133,10 @@ public class ReportScreen(Session session)
     /// <summary>Prints the latest 25 activity log entries, newest first.</summary>
     private void ActivityLog()
     {
-        Table table = new Table().Column("When").Column("Action").Column("Details", maxWidth: 70);
+        Table table = new Table()
+            .Column("When")
+            .Column("Action")
+            .Column("Details", maxWidth: 70);
         foreach (AuditEntry e in session.Db.Audit.OrderByDescending(e => e.At).Take(25))
             table.Row(e.At.ToLocalTime().ToString("yyyy-MM-dd HH:mm"), e.Action, e.Details);
         table.Print("No activity recorded.");
@@ -121,7 +144,7 @@ public class ReportScreen(Session session)
     }
 
     /// <summary>A small text bar chart.</summary>
-    public static string Bar(double fraction, int width = 12)
+    private static string Bar(double fraction, int width = 12)
     {
         if (!double.IsFinite(fraction)) fraction = 0;
         fraction = Math.Clamp(fraction, 0, 1);

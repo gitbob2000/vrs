@@ -1,6 +1,7 @@
 using System.Text;
 using vrs.Logic;
 using vrs.Schema;
+// ReSharper disable SuggestVarOrType_Elsewhere
 
 namespace vrs.Storage;
 
@@ -28,7 +29,7 @@ public static class BinaryFormat
             w.Write(db.Customers.Count);
             foreach (Customer c in db.Customers.Values) WriteCustomer(w, c);
 
-            var rentals = db.Rentals.Values.OrderBy(r => r.Id).ToList();
+            List<Rental> rentals = db.Rentals.Values.OrderBy(r => r.Id).ToList();
             w.Write(rentals.Count);
             foreach (Rental r in rentals) WriteRental(w, r);
 

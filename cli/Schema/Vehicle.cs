@@ -17,9 +17,9 @@ public abstract class Vehicle(
     /// <summary>Earliest model year accepted.</summary>
     public const int OldestYear = 1990;
     /// <summary>Lowest allowed daily rate.</summary>
-    public const decimal MinRate = 1m;
+    private const decimal MinRate = 1m;
     /// <summary>Highest allowed daily rate.</summary>
-    public const decimal MaxRate = 10_000m;
+    private const decimal MaxRate = 10_000m;
 
     /// <summary>Unique key, stored in upper case.</summary>
     public string Registration { get; } = CleanRegistration(registration);
@@ -54,7 +54,9 @@ public abstract class Vehicle(
     public static string CleanRegistration(string? value)
     {
         string reg = Check.Text(value, "Registration", 12).ToUpperInvariant();
+#pragma warning disable SYSLIB1045
         return !Regex.IsMatch(reg, @"^[A-Z0-9][A-Z0-9 \-]{0,10}[A-Z0-9]$") 
+#pragma warning restore SYSLIB1045
             ? throw new Error("Registration may contain only letters, digits, spaces and hyphens (2-12 characters).") 
             : reg;
     }

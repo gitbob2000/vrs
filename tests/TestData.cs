@@ -20,7 +20,7 @@ internal static class TestData
     
     public static Database DemoDatabase()
     {
-        var db = new Database();
+        Database db = new();
         DemoData.Fill(db, Today);
         return db;
     }

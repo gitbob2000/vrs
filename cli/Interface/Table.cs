@@ -1,3 +1,4 @@
+// ReSharper disable SuggestVarOrType_Elsewhere
 namespace vrs.Interface;
 
 /// <summary>
@@ -34,20 +35,22 @@ public sealed class Table
     public int RowCount => _rows.Count;
 
     /// <summary>Formats the table as lines of text Print and by tests.</summary>
+#pragma warning disable CA1859
     public IReadOnlyList<string> Render()
+#pragma warning restore CA1859
     {
         int[] widths = new int[_columns.Count];
         for (int c = 0; c < _columns.Count; c++)
         {
             int w = _columns[c].Title.Length;
-            foreach ((string[] cells, var _) in _rows)
+            foreach ((string[] cells, _) in _rows)
                 w = Math.Max(w, cells[c].Length);
             widths[c] = Math.Min(w, _columns[c].MaxWidth);
         }
 
         var lines = new List<string>(_rows.Count + 2)
         {
-            FormatRow(_columns.Select(c => c.Title).ToArray(), widths),
+            FormatRow([.. _columns.Select(c => c.Title)], widths),
             "  " + string.Join("-+-", widths.Select(w => new string('-', w))),
         };
         foreach ((string[] cells, _) in _rows)
@@ -64,7 +67,7 @@ public sealed class Table
             return;
         }
 
-        var lines = Render();
+        IReadOnlyList<string> lines = Render();
         LineInterface.Write(lines[0] + "\n", LineInterface.Accent);
         LineInterface.Write(lines[1] + "\n", LineInterface.MutedColor);
         for (int i = 0; i < _rows.Count; i++)
@@ -85,6 +88,6 @@ public sealed class Table
     }
 
     /// <summary>Shortens text to the width, ending in "..." if cut.</summary>
-    internal static string Fit(string text, int width) =>
+    private static string Fit(string text, int width) =>
         text.Length <= width ? text : string.Concat(text.AsSpan(0, Math.Max(0, width - 3)), "...");
 }

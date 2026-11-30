@@ -8,6 +8,8 @@
         <RootNamespace>vrs</RootNamespace>
         <AssemblyName>vrs</AssemblyName>
         <Version>1.0.0</Version>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <InvariantGlobalization>true</InvariantGlobalization>
     </PropertyGroup>
 
     <ItemGroup>

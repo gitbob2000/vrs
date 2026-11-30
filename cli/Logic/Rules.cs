@@ -12,9 +12,9 @@ public static class Rules
     /// <summary>Drivers under this age count as young drivers.</summary>
     public const int YoungDriverAge = 25;
     /// <summary>Loyalty points needed for Silver.</summary>
-    public const int SilverPoints = 500;
+    private const int SilverPoints = 500;
     /// <summary>Loyalty points needed for Gold.</summary>
-    public const int GoldPoints = 1500;
+    private const int GoldPoints = 1500;
     /// <summary>Longest single booking, in days.</summary>
     public const int MaxRentalDays = 90;
     /// <summary>How many days ahead a booking may start.</summary>

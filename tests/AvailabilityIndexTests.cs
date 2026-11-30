@@ -1,3 +1,4 @@
+// ReSharper disable SuggestVarOrType_Elsewhere
 namespace vrs.tests;
 
 public class AvailabilityIndexTests
@@ -46,7 +47,7 @@ public class AvailabilityIndexTests
         AvailabilityIndex index = new();
         foreach (int start in new[] { 20, 0, 10, 5, 15 })
             index.Add(Booking("A", start, 2));
-        var starts = index.OpenRentals("A").Select(r => r.Period.Start).ToList();
+        List<DateOnly> starts = index.OpenRentals("A").Select(r => r.Period.Start).ToList();
         Assert.Equal(starts.Order(), starts);
     }
     

@@ -35,7 +35,7 @@ public class AvailabilityIndex
 
     /// <summary>Open rentals of the vehicle, earliest first.</summary>
     public List<Rental> OpenRentals(string registration) =>
-        _openByVehicle.TryGetValue(registration, out var list) ? list : new List<Rental>();
+        _openByVehicle.TryGetValue(registration, out var list) ? list : [];
 
     /// <summary>
     /// Returns the open rental that clashes with the period, or null if the vehicle is free.

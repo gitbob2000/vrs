@@ -41,7 +41,9 @@ public class Customer(
     public static string CleanEmail(string? value)
     {
         string email = Check.Text(value, "Email", 120).ToLowerInvariant();
+#pragma warning disable SYSLIB1045
         return !Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$") 
+#pragma warning restore SYSLIB1045
             ? throw new Error($"'{value}' is not a valid email address.") 
             : email;
     }

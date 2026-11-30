@@ -11,7 +11,14 @@ namespace vrs;
 public static class App
 {
     /// <summary>Exit codes: success, error, bad arguments, and wrong password.</summary>
-    public const int ExitOk = 0, ExitError = 1, ExitUsage = 2, ExitAuth = 3;
+    private const int ExitOk = 0, ExitError = 1;
+
+    /// <summary>Exit codes: success, error, bad arguments, and wrong password.</summary>
+    public const int ExitUsage = 2;
+
+    /// <summary>Exit codes: success, error, bad arguments, and wrong password.</summary>
+    private const int ExitAuth = 3;
+
     /// <summary>Password tries allowed before giving up.</summary>
     private const int MaxPasswordAttempts = 3;
 
@@ -216,10 +223,10 @@ public static class App
         Console.WriteLine();
 
         string password = envPassword ?? AskNewPassword();
-        bool addDemoData = options.SeedDemoData
+        bool addDemoData = options.SeedDemoData 
                            || (envPassword == null && Input.Confirm("Load sample fleet, customers and history?", defaultValue: true));
 
-        var db = new Database();
+        Database db = new();
         if (addDemoData)
             DemoData.Fill(db, DateOnly.FromDateTime(DateTime.Now));
         file.Create(password, db);
@@ -285,6 +292,7 @@ public static class App
     {
         if (options.PasswordEnvVar == null) return null;
         string? value = Environment.GetEnvironmentVariable(options.PasswordEnvVar);
+        // ReSharper disable once ConvertIfStatementToReturnStatement
         if (string.IsNullOrEmpty(value))
             throw new SaveFileError(SaveFileErrorKind.Locked, $"Environment variable {options.PasswordEnvVar} is not set.");
         return value;

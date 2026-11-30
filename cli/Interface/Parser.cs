@@ -1,5 +1,6 @@
 using System.Globalization;
 // ReSharper disable MergeIntoLogicalPattern
+// ReSharper disable SuggestVarOrType_Elsewhere
 
 namespace vrs.Interface;
 
@@ -49,7 +50,7 @@ public static class Parser
             return null;
         }
 
-        string[] formats = { "yyyy-MM-dd", "yyyy-M-d", "dd/MM/yyyy", "d/M/yyyy" };
+        string[] formats = ["yyyy-MM-dd", "yyyy-M-d", "dd/MM/yyyy", "d/M/yyyy"];
         return DateOnly.TryParseExact(t, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out value) 
             ? null 
             : $"'{text}' is not a date. Use YYYY-MM-DD, DD/MM/YYYY, 'today' or +N.";
@@ -67,7 +68,7 @@ public static class Parser
     /// <summary>Picks an enum value by its name or by its number in the list (1 = first).</summary>
     public static string? Enum<T>(string text, out T value) where T : struct, Enum
     {
-        var values = System.Enum.GetValues<T>();
+        T[] values = System.Enum.GetValues<T>();
         value = default;
 
         if (int.TryParse(text, out int n))
@@ -91,7 +92,7 @@ public static class Parser
     /// </summary>
     public static string? Flags<T>(string text, out T value) where T : struct, Enum
     {
-        var options = FlagOptions<T>();
+        List<T> options = FlagOptions<T>();
         int bits = 0;
         value = default;
 

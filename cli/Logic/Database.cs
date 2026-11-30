@@ -11,7 +11,7 @@ public class Database
     /// <summary>
     /// Limit audit entries.
     /// </summary>
-    public const int MaxAuditEntries = 1000;
+    private const int MaxAuditEntries = 1000;
     /// <summary>
     /// Vehicles keyed by registration.
     /// </summary>

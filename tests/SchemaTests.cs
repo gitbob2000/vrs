@@ -27,7 +27,7 @@ public class DateRangeTests
     [Fact]
     public void Days_and_Contains()
     {
-        var range = R(0, 3);
+        DateRange range = R(0, 3);
         Assert.Equal(3, range.Days);
         Assert.True(range.Contains(TestData.Today));
         Assert.True(range.Contains(TestData.Today.AddDays(2)));
@@ -83,7 +83,7 @@ public class CustomerTests
     [Fact]
     public void Age_changes_exactly_on_the_birthday()
     {
-        var c = new Customer(1, "A", "a@b.co", new DateOnly(2000, 6, 15), LicenceClass.None);
+        Customer c = new(1, "A", "a@b.co", new DateOnly(2000, 6, 15), LicenceClass.None);
         Assert.Equal(24, Rules.Age(c, new DateOnly(2025, 6, 14)));
         Assert.Equal(25, Rules.Age(c, new DateOnly(2025, 6, 15)));
     }
@@ -112,14 +112,14 @@ public class CustomerTests
     [Fact]
     public void Email_is_normalised_to_lower_case()
     {
-        var c = new Customer(1, "A", "  Mixed.Case@Example.COM ", TestData.Today.AddYears(-30), LicenceClass.B);
+        Customer c = new(1, "A", "  Mixed.Case@Example.COM ", TestData.Today.AddYears(-30), LicenceClass.B);
         Assert.Equal("mixed.case@example.com", c.Email);
     }
 
     [Fact]
     public void Licence_check_requires_every_needed_class()
     {
-        var bOnly = TestData.Customer(licences: LicenceClass.B);
+        Customer bOnly = TestData.Customer(licences: LicenceClass.B);
         Assert.True(Rules.IsLicensedFor(bOnly, TestData.Car()));
         Assert.False(Rules.IsLicensedFor(bOnly, TestData.Bike()));
         Assert.False(Rules.IsLicensedFor(bOnly, TestData.Van(volume: 20)));

@@ -30,12 +30,12 @@ public class Reports(Database db, Clock clock)
     /// <summary>Counts vehicles, rentals and customers, and totals the money received.</summary>
     public FleetSummary Summary()
     {
-        int vehicles = 0, inService = 0, InMaintenance = 0;
+        int vehicles = 0, inService = 0, inMaintenance = 0;
         foreach (Vehicle v in db.Vehicles.Values)
         {
             if (v.State != VehicleState.Retired) vehicles++;
             if (v.State == VehicleState.InService) inService++;
-            if (v.State == VehicleState.InMaintenance) InMaintenance++;
+            if (v.State == VehicleState.InMaintenance) inMaintenance++;
         }
 
         int onRent = 0, booked = 0, overdue = 0;
@@ -47,7 +47,7 @@ public class Reports(Database db, Clock clock)
             if (Rules.IsOverdue(r, clock.Today)) overdue++;
             if (IsPaid(r)) revenue += r.AmountCharged;
         }
-        return new FleetSummary(vehicles, inService, onRent, InMaintenance, db.Customers.Count, booked, overdue, revenue);
+        return new FleetSummary(vehicles, inService, onRent, inMaintenance, db.Customers.Count, booked, overdue, revenue);
     }
 
     /// <summary>Revenue from paid rentals by vehicle category, highest first.</summary>
@@ -136,7 +136,7 @@ public class Reports(Database db, Clock clock)
             Vehicle vehicle = db.GetVehicle(r.VehicleRegistration);
             Customer customer = db.GetCustomer(r.CustomerId);
             string[] fields =
-            {
+            [
                 r.Id.ToString(CultureInfo.InvariantCulture),
                 r.State.ToString(),
                 Csv(vehicle.Registration),
@@ -149,8 +149,8 @@ public class Reports(Database db, Clock clock)
                 Csv(r.Extras.ToString()),
                 r.Quote.Total.ToString(CultureInfo.InvariantCulture),
                 r.AmountCharged.ToString(CultureInfo.InvariantCulture),
-                r.ReturnedOn?.ToString("yyyy-MM-dd") ?? "",
-            };
+                r.ReturnedOn?.ToString("yyyy-MM-dd") ?? ""
+            ];
             writer.WriteLine(string.Join(',', fields));
         }
     }

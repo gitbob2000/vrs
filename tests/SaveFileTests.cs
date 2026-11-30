@@ -192,7 +192,7 @@ public class SaveFileTests : IDisposable
     [Fact]
     public void Saving_while_locked_is_refused()
     {
-        using var file = new SaveFile(DataFile, FastIterations);
+        using SaveFile file = new(DataFile, FastIterations);
         Assert.Equal(SaveFileErrorKind.Locked, Assert.Throws<SaveFileError>(() => file.Save(new Database())).Kind);
     }
 
@@ -202,7 +202,7 @@ public class SaveFileTests : IDisposable
     [InlineData("12345678")]
     public void Weak_passwords_are_refused(string password)
     {
-        using var file = new SaveFile(DataFile, FastIterations);
+        using SaveFile file = new(DataFile, FastIterations);
         Assert.Equal(SaveFileErrorKind.WeakPassword, Assert.Throws<SaveFileError>(() => file.Create(password, new Database())).Kind);
         Assert.False(File.Exists(DataFile));
     }

@@ -108,6 +108,6 @@ public class PricingTests
         DateOnly start = TestData.Today.AddDays(daysAhead);
         Rental rental = new(1, "X", 1, DateRange.FromDays(start, 3), RentalExtras.None, 
             Quote(TestData.Car(), TestData.Customer(), 3), default);
-        Assert.Equal(Cents(expected), _engine.CancellationFee(rental, TestData.Today));
+        Assert.Equal(Cents(expected), Pricing.CancellationFee(rental, TestData.Today));
     }
 }

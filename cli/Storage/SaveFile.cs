@@ -57,7 +57,9 @@ public class SaveFile : IDisposable
     /// <summary>Points at a data file; nothing is read until Open or Create.</summary>
     public SaveFile(string path, int iterations = DefaultIterations)
     {
+#pragma warning disable CA1512
         if (iterations < 1) throw new ArgumentOutOfRangeException(nameof(iterations));
+#pragma warning restore CA1512
         FilePath = Path.GetFullPath(path);
         _newKeyIterations = iterations;
     }

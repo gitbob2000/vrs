@@ -1,9 +1,9 @@
 using vrs.Interface;
 using vrs.Logic;
 using vrs.Schema;
-// ReSharper disable ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
-// ReSharper disable InvocationIsCultureSensitive
 // ReSharper disable MergeIntoLogicalPattern
+// ReSharper disable InvocationIsCultureSensitive
+// ReSharper disable ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
 
 namespace vrs.Screens;
 
@@ -104,7 +104,7 @@ public class RentalScreen(Session session)
     private void Cancel()
     {
         Rental rental = session.PickRental("Booking to cancel", RentalState.Booked);
-        decimal fee = session.Rentals.Pricing.CancellationFee(rental, session.Today);
+        decimal fee = Pricing.CancellationFee(rental, session.Today);
         string feeText = fee > 0 ? $"A late-cancellation fee of £{fee:N2} applies." : "Cancellation is free.";
         if (!Input.Confirm($"{feeText} Cancel booking #{rental.Id}?"))
             throw new InputCancelled();
@@ -124,8 +124,14 @@ public class RentalScreen(Session session)
     /// <summary>Prints rentals as a table, coloured by state.</summary>
     private void Print(List<Rental> rentals, string emptyMessage = "No rentals to show.")
     {
-        Table table = new Table().Column("#", true).Column("Vehicle").Column("Customer", maxWidth: 20).Column("Start").Column("End")
-            .Column("State").Column("Total", true);
+        Table table = new Table()
+            .Column("#", true)
+            .Column("Vehicle")
+            .Column("Customer", maxWidth: 20)
+            .Column("Start")
+            .Column("End")
+            .Column("State")
+            .Column("Total", true);
         foreach (Rental r in rentals)
         {
             string state = Rules.IsOverdue(r, session.Today) ? $"OVERDUE {session.Today.DayNumber - r.Period.End.DayNumber}d" : r.State.ToString();
@@ -141,7 +147,9 @@ public class RentalScreen(Session session)
     private static void PrintQuote(PriceQuote quote)
     {
         LineInterface.Header("Quote");
-        Table table = new Table().Column("Item", maxWidth: 48).Column("Amount", rightAlign: true);
+        Table table = new Table()
+            .Column("Item", maxWidth: 48)
+            .Column("Amount", rightAlign: true);
         foreach (PriceLine line in quote.Lines)
             table.Row(line.Amount < 0 ? ConsoleColor.Green : null, line.Description, line.Amount.ToString("N2"));
         table.Row("Subtotal", quote.Subtotal.ToString("N2"));

@@ -1,4 +1,5 @@
 using System.Text;
+// ReSharper disable SuggestVarOrType_Elsewhere
 // ReSharper disable InvocationIsCultureSensitive
 
 namespace vrs.Interface;
@@ -77,7 +78,7 @@ public static class Input
     /// <summary>Lists the enum's values as "1) First  2) Second..." and asks for one.</summary>
     public static T Enum<T>(string label, T? defaultValue = null) where T : struct, Enum
     {
-        var values = System.Enum.GetValues<T>();
+        T[] values = System.Enum.GetValues<T>();
         LineInterface.Muted("    " + string.Join("   ", values.Select((v, i) => $"{i + 1}) {Humanise(v.ToString())}")));
         while (true)
         {
@@ -90,7 +91,7 @@ public static class Input
     /// <summary>Asks for any number of options from a flags enum.</summary>
     public static T Flags<T>(string label, string? hint = null) where T : struct, Enum
     {
-        var options = Parser.FlagOptions<T>();
+        List<T> options = Parser.FlagOptions<T>();
         LineInterface.Muted("    " + string.Join("   ", options.Select((v, i) => $"{i + 1}) {Humanise(v.ToString())}")));
         LineInterface.Muted("    " + (hint ?? "Several allowed, e.g. \"1,3\"; '-' for none."));
         while (true)
@@ -147,7 +148,7 @@ public static class Input
     /// <summary>"InMaintenance" to "In maintenance".</summary>
     public static string Humanise(string name)
     {
-        var result = new StringBuilder();
+        StringBuilder result = new();
         for (int i = 0; i < name.Length; i++)
         {
             char c = name[i];
@@ -178,7 +179,6 @@ public static class Input
 
         line = line.Trim();
         if (line.Length > 0) return line;
-        if (defaultValue != null) return defaultValue;
-        throw new InputCancelled();
+        return defaultValue ?? throw new InputCancelled();
     }
 }
