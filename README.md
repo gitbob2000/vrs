@@ -14,7 +14,7 @@ All data is kept in a single encrypted, password-protected file.
 
 ## Requirements
 
-- [.NET 11 SDK](https://dotnet.microsoft.com/)
+- [.NET 11.0.0+ SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
 
 ## Getting started
 

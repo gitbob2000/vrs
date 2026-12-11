@@ -75,7 +75,7 @@ public static class App
                     LineInterface.Success($"{file.FilePath} is intact: {db.Vehicles.Count} vehicles, {db.Customers.Count} customers, {db.Rentals.Count} rentals.");
                     return ExitOk;
                 case CliCommand.Report:
-                    LineInterface.Header("DriveWise summary");
+                    LineInterface.Header("vrs summary");
                     new ReportScreen(session).Dashboard();
                     return ExitOk;
                 case CliCommand.Export:
